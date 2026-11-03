@@ -7,4 +7,9 @@
     <color name="teal_700">#FF018786</color>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
+    <color name="kivora_fondo">#F7F6F1</color>
+    <color name="kivora_campo">#FFFFFF</color>
+    <color name="kivora_primario">#5B6B7A</color>
+    <color name="kivora_texto">#2E3A47</color>
+    <color name="kivora_texto_suave">#8A949E</color>
 </resources>
