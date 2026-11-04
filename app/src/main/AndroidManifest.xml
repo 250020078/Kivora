@@ -11,18 +11,36 @@
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@style/Theme.Kivora">
+
+        <!-- PANTALLA 4: Calendario mensual.
+             Por ahora es la pantalla de arranque (LAUNCHER) para que la pruebes
+             directo. Cuando tengas el login/inicio, mueve el <intent-filter>
+             a esa Activity. -->
         <activity
-            android:name=".MainActivity"
-            android:exported="true"
-            android:label="@string/app_name"
-            android:theme="@style/Theme.Kivora"
-            android:windowSoftInputMode="adjustResize">
+            android:name=".controlador.CalendarioMensualActivity"
+            android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
-
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <!-- PANTALLA 5: Calendario semanal (se abre desde el mensual) -->
+        <activity
+            android:name=".controlador.CalendarioSemanalActivity"
+            android:exported="false" />
+
+        <!-- PANTALLA DE INICIO: registrada para que Android pueda abrirla
+             (sin esto la app se cierra con ActivityNotFoundException) -->
+        <activity
+            android:name=".controlador.InicioActivity"
+            android:exported="false" />
+
+        <!-- Activity original del proyecto (ya no es la de arranque) -->
+        <activity
+            android:name=".MainActivity"
+            android:exported="false"
+            android:theme="@style/Theme.Kivora" />
     </application>
 
 </manifest>

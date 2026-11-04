@@ -7,13 +7,26 @@
     <color name="teal_700">#FF018786</color>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
+
+    <!-- Paleta base de Kivora -->
     <color name="kivora_fondo">#F7F6F1</color>
     <color name="kivora_campo">#FFFFFF</color>
-    <color name="kivora_primario">#C8D6E4</color>
+    <color name="kivora_primario">#5B6B7A</color>
     <color name="kivora_texto">#2E3A47</color>
     <color name="kivora_texto_suave">#8A949E</color>
+    <color name="kivora_borde">#E4E2DA</color>
+
+    <!-- Usados por la pantalla de Inicio (se habían borrado) -->
     <color name="kivora_slate">#5B6B7A</color>
     <color name="kivora_sand">#EADCC8</color>
     <color name="kivora_bg">#F7F6F1</color>
     <color name="kivora_ink">#2E3A47</color>
+
+    <!-- Colores de categoría del calendario (usados en RepositorioEventos) -->
+    <color name="kivora_salvia">#9DB4A0</color>
+    <color name="kivora_rosa">#E8B4BC</color>
+    <color name="kivora_azul">#A7C4E0</color>
+    <color name="kivora_durazno">#F2C6A0</color>
+    <color name="kivora_arena">#E3D5B8</color>
+    <color name="kivora_lavanda">#C9B8E0</color>
 </resources>
