@@ -9,7 +9,11 @@
     <color name="white">#FFFFFFFF</color>
     <color name="kivora_fondo">#F7F6F1</color>
     <color name="kivora_campo">#FFFFFF</color>
-    <color name="kivora_primario">#5B6B7A</color>
+    <color name="kivora_primario">#C8D6E4</color>
     <color name="kivora_texto">#2E3A47</color>
     <color name="kivora_texto_suave">#8A949E</color>
+    <color name="kivora_slate">#5B6B7A</color>
+    <color name="kivora_sand">#EADCC8</color>
+    <color name="kivora_bg">#F7F6F1</color>
+    <color name="kivora_ink">#2E3A47</color>
 </resources>

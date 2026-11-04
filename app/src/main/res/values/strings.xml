@@ -1,3 +1,7 @@
 <resources>
     <string name="app_name">Kivora</string>
+    <string name="saludo">Hola, %1$s</string>
+    <string name="saludo_sub">¡Que tengas un gran día!</string>
+    <string name="hoy">Hoy</string>
+    <string name="sin_pendientes">No tienes pendientes para hoy</string>
 </resources>
