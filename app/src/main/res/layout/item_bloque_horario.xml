@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    BLOQUE DE HORARIO (pantalla 5)
+      ▌ 08:00 - 10:00
+      ▌ Psicología
+      ▌ Aula 204
+    La barra de la izquierda toma el color de la categoría desde Kotlin.
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginBottom="10dp"
+    android:background="@drawable/bg_tarjeta"
+    android:clickable="true"
+    android:focusable="true"
+    android:foreground="?attr/selectableItemBackground"
+    android:orientation="horizontal"
+    android:padding="10dp">
+
+    <!-- height=match_parent: LinearLayout estira la barra a la altura del texto -->
+    <View
+        android:id="@+id/vBarraCategoria"
+        android:layout_width="10dp"
+        android:layout_height="match_parent"
+        android:background="@drawable/bg_barra_categoria" />
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="14dp"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/tvHorarioBloque"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="08:00 - 10:00"
+            android:textColor="@color/kivora_texto_suave"
+            android:textSize="12sp" />
+
+        <TextView
+            android:id="@+id/tvTituloBloque"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:text="Psicología"
+            android:textColor="@color/kivora_texto"
+            android:textSize="15sp" />
+
+        <TextView
+            android:id="@+id/tvDetalleBloque"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Aula 204"
+            android:textColor="@color/kivora_texto_suave"
+            android:textSize="12sp" />
+    </LinearLayout>
+
+</LinearLayout>

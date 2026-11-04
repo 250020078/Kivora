@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    UN DÍA de la tira semanal:
+        L
+       (5)   <- círculo oscuro si está seleccionado
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="0dp"
+    android:layout_height="wrap_content"
+    android:layout_weight="1"
+    android:background="?attr/selectableItemBackground"
+    android:gravity="center_horizontal"
+    android:orientation="vertical"
+    android:paddingTop="4dp"
+    android:paddingBottom="4dp">
+
+    <TextView
+        android:id="@+id/tvLetraDia"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="L"
+        android:textColor="@color/kivora_texto_suave"
+        android:textSize="12sp" />
+
+    <TextView
+        android:id="@+id/tvNumeroDiaSemana"
+        android:layout_width="32dp"
+        android:layout_height="32dp"
+        android:layout_marginTop="6dp"
+        android:gravity="center"
+        android:text="5"
+        android:textColor="@color/kivora_texto"
+        android:textSize="14sp" />
+
+</LinearLayout>

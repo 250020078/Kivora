@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    UNA CELDA de la cuadrícula mensual (un día).
+    width=0dp + weight=1: las 7 celdas de cada fila miden lo mismo.
+    El fondo del número (seleccionado / hoy / normal) se cambia desde Kotlin.
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="0dp"
+    android:layout_height="46dp"
+    android:layout_weight="1"
+    android:gravity="center"
+    android:orientation="vertical">
+
+    <!-- Número del día dentro de un círculo de 34dp -->
+    <TextView
+        android:id="@+id/tvNumeroDia"
+        android:layout_width="34dp"
+        android:layout_height="34dp"
+        android:foreground="?attr/selectableItemBackgroundBorderless"
+        android:gravity="center"
+        android:text="10"
+        android:textColor="@color/kivora_texto"
+        android:textSize="14sp" />
+
+    <!-- Puntito de "tiene eventos". Usamos INVISIBLE (no GONE) cuando no
+         hay eventos para que todas las celdas midan igual y no se desacomode -->
+    <View
+        android:id="@+id/vPuntoEvento"
+        android:layout_width="4dp"
+        android:layout_height="4dp"
+        android:layout_marginTop="3dp"
+        android:background="@drawable/bg_punto_evento" />
+
+</LinearLayout>

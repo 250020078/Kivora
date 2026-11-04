@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Barra de color de cada bloque del horario.
+     Es blanca a propósito: el color de la categoría se aplica desde Kotlin
+     con backgroundTintList, así un solo archivo sirve para todos los colores. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="#FFFFFFFF" />
+    <corners android:radius="5dp" />
+</shape>
