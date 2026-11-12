@@ -51,7 +51,8 @@ fun Activity.configurarBarraInferior(
         Toast.makeText(this, "Notificaciones: próximamente", Toast.LENGTH_SHORT).show()
     }
     findViewById<View>(R.id.navPerfil).setOnClickListener {
-        Toast.makeText(this, "Perfil: próximamente", Toast.LENGTH_SHORT).show()
+        // Si ya estamos en Perfil no se abre otra vez
+        if (this !is PerfilActivity) startActivity(Intent(this, PerfilActivity::class.java))
     }
 }
 

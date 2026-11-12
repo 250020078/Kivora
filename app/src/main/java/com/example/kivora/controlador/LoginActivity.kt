@@ -25,6 +25,7 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.widget.doAfterTextChanged
 import com.example.kivora.R
 import com.example.kivora.herramientas.ValidadorCredenciales
+import com.example.kivora.modelo.SesionUsuario
 import com.google.android.material.textfield.TextInputEditText
 import com.google.android.material.textfield.TextInputLayout
 
@@ -83,9 +84,11 @@ class LoginActivity : AppCompatActivity() {
             return
         }
 
-        // Va a la pantalla de Inicio (menú) con el nombre para el saludo
+        // Guarda la sesión (la usa Perfil) y va a Inicio con el nombre para el saludo
+        val nombre = ValidadorCredenciales.nombreDesdeCorreo(correo)
+        SesionUsuario.iniciar(nombre, correo)
         val intent = Intent(this, InicioActivity::class.java)
-        intent.putExtra(InicioActivity.EXTRA_NOMBRE_USUARIO, ValidadorCredenciales.nombreDesdeCorreo(correo))
+        intent.putExtra(InicioActivity.EXTRA_NOMBRE_USUARIO, nombre)
         startActivity(intent)
         // Cerramos el login para que el botón "atrás" no regrese aquí
         finish()

@@ -78,7 +78,10 @@ class InicioActivity : AppCompatActivity() {
                     false // no se queda marcado: seguimos en Inicio
                 }
                 R.id.nav_notificaciones -> { proximamente("Notificaciones"); false }
-                R.id.nav_perfil -> { proximamente("Perfil"); false }
+                R.id.nav_perfil -> {
+                    startActivity(Intent(this, PerfilActivity::class.java))
+                    false // no se queda marcado: seguimos en Inicio
+                }
                 else -> false
             }
         }
