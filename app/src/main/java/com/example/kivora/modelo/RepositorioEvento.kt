@@ -58,10 +58,19 @@ object RepositorioEventos {
         // Domingo sin eventos: así también se prueba el "estado vacío"
     )
 
+    // Eventos que el usuario registra con el botón "+" del calendario (CU-06)
+    private val eventosRegistrados = mutableListOf<Evento>()
+
+    /** Guarda un evento nuevo; aparece en el calendario mensual, semanal e Inicio. */
+    fun agregar(evento: Evento) {
+        eventosRegistrados.add(evento)
+    }
+
     /**
      * Eventos de una fecha, ordenados por hora de inicio.
      * Junta las clases/actividades del horario con las tareas PENDIENTES
-     * que se entregan ese día (vienen de RepositorioTareas).
+     * que se entregan ese día (vienen de RepositorioTareas)
+     * y los eventos que registró el usuario.
      */
     fun eventosDelDia(fecha: LocalDate): List<Evento> {
         val delHorario = horario[fecha.dayOfWeek].orEmpty().map {
@@ -88,7 +97,8 @@ object RepositorioEventos {
                     colorRes = it.colorRes
                 )
             }
-        return (delHorario + tareas).sortedBy { it.inicio }
+        val registrados = eventosRegistrados.filter { it.fecha == fecha }
+        return (delHorario + tareas + registrados).sortedBy { it.inicio }
     }
 
     /** Para pintar el puntito bajo los días con eventos. */
