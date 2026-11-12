@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/kivora_fondo"
@@ -39,11 +40,11 @@
             android:textSize="13sp" />
 
         <com.google.android.material.textfield.TextInputLayout
-            android:id="@+id/tilCorreo"
+            android:id="@+id/tilNombre"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="36dp"
-            android:hint="Correo electrónico"
+            android:hint="Nombre de usuario"
             app:boxBackgroundColor="@color/kivora_campo"
             app:boxBackgroundMode="filled"
             app:boxCornerRadiusBottomEnd="16dp"
@@ -54,14 +55,14 @@
             app:boxStrokeWidthFocused="1dp"
             app:boxStrokeColor="@color/kivora_primario"
             app:hintTextColor="@color/kivora_primario"
-            app:startIconDrawable="@drawable/ic_email"
+            app:startIconDrawable="@drawable/ic_person"
             app:startIconTint="@color/kivora_texto">
 
             <com.google.android.material.textfield.TextInputEditText
-                android:id="@+id/etCorreo"
+                android:id="@+id/etNombre"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:inputType="textEmailAddress"
+                android:inputType="textPersonName"
                 android:maxLines="1"
                 android:textColor="@color/kivora_texto"
                 android:textSize="14sp" />
