@@ -6,7 +6,7 @@ package com.example.kivora.controlador
  * ----------------------------------------------------------------------------
  *  Responsabilidades:
  *   - Mostrar el saludo con el nombre que se escribió en el login.
- *   - Mostrar la fecha de hoy.
+ *   - Mostrar la fecha de hoy y la lista "Hoy" (clases, tareas y eventos del día).
  *   - Menú de accesos rápidos: "Calendario" abre el calendario MENSUAL.
  *   - Barra inferior: "Calendario" también abre el calendario mensual.
  * ============================================================================
@@ -22,7 +22,10 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import com.example.kivora.R
 import com.example.kivora.databinding.ActivityInicioBinding
+import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.kivora.modelo.Evento
+import com.example.kivora.modelo.RepositorioEventos
+import java.time.LocalDate
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -30,6 +33,9 @@ import java.util.Locale
 class InicioActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityInicioBinding
+
+    // Lista "Hoy": al tocar un evento se abre el calendario mensual
+    private val adapterHoy = EventosHoyAdapter { abrirCalendario() }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -50,7 +56,9 @@ class InicioActivity : AppCompatActivity() {
         val formato = SimpleDateFormat("EEE, d 'de' MMM", Locale.forLanguageTag("es-MX"))
         binding.tvFecha.text = formato.format(Date()).replaceFirstChar { it.uppercase() }
 
-        mostrarPendientes(emptyList())
+        // Sección "Hoy": la lista se llena en onResume()
+        binding.rvHoy.layoutManager = LinearLayoutManager(this)
+        binding.rvHoy.adapter = adapterHoy
 
         // ---------- Menú de accesos rápidos ----------
         binding.atajoCalendario.setOnClickListener { abrirCalendario() }
@@ -96,7 +104,16 @@ class InicioActivity : AppCompatActivity() {
         Toast.makeText(this, "$seccion: próximamente", Toast.LENGTH_SHORT).show()
     }
 
+    // Se actualiza cada vez que se regresa a Inicio, por si se agregó
+    // un evento o una tarea, o se marcó una tarea como hecha.
+    override fun onResume() {
+        super.onResume()
+        mostrarPendientes(RepositorioEventos.eventosDelDia(LocalDate.now()))
+    }
+
+    /** Clases, tareas pendientes y eventos de hoy, ordenados por hora. */
     private fun mostrarPendientes(lista: List<Evento>) {
+        adapterHoy.actualizar(lista)
         val vacio = lista.isEmpty()
         binding.tvVacio.visibility = if (vacio) View.VISIBLE else View.GONE
         binding.rvHoy.visibility = if (vacio) View.GONE else View.VISIBLE
