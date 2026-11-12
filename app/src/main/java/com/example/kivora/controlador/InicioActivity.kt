@@ -59,7 +59,9 @@ class InicioActivity : AppCompatActivity() {
         }
         binding.atajoNotas.setOnClickListener { proximamente("Notas") }
         binding.atajoHorario.setOnClickListener { proximamente("Horario") }
-        binding.atajoMetas.setOnClickListener { proximamente("Metas") }
+        binding.atajoMetas.setOnClickListener {
+            startActivity(Intent(this, MetasActivity::class.java))
+        }
         binding.atajoMas.setOnClickListener { proximamente("Más opciones") }
 
         // ---------- Barra inferior ----------

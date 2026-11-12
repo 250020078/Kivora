@@ -45,6 +45,11 @@
             android:name=".controlador.TareasActivity"
             android:exported="false" />
 
+        <!-- PANTALLA 6: Metas. Se abre desde "Metas" en el menú de Inicio. -->
+        <activity
+            android:name=".controlador.MetasActivity"
+            android:exported="false" />
+
         <!-- Activity original de la plantilla (no se usa) -->
         <activity
             android:name=".MainActivity"
