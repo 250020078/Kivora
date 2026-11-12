@@ -40,6 +40,11 @@
             android:name=".controlador.CalendarioSemanalActivity"
             android:exported="false" />
 
+        <!-- PANTALLA 5: Tareas. Se abre desde "Tareas" en el menú de Inicio. -->
+        <activity
+            android:name=".controlador.TareasActivity"
+            android:exported="false" />
+
         <!-- Activity original de la plantilla (no se usa) -->
         <activity
             android:name=".MainActivity"

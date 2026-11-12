@@ -54,7 +54,9 @@ class InicioActivity : AppCompatActivity() {
 
         // ---------- Menú de accesos rápidos ----------
         binding.atajoCalendario.setOnClickListener { abrirCalendario() }
-        binding.atajoTareas.setOnClickListener { proximamente("Tareas") }
+        binding.atajoTareas.setOnClickListener {
+            startActivity(Intent(this, TareasActivity::class.java))
+        }
         binding.atajoNotas.setOnClickListener { proximamente("Notas") }
         binding.atajoHorario.setOnClickListener { proximamente("Horario") }
         binding.atajoMetas.setOnClickListener { proximamente("Metas") }

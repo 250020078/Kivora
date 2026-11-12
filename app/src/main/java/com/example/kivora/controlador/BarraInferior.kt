@@ -4,7 +4,7 @@ package com.example.kivora.controlador
 /*
  * CONTROLADOR — BarraInferior.kt
  * Maneja los toques de la barra de navegación inferior
- * (layout_barra_inferior.xml). La usan Calendario mensual y semanal.
+ * (layout_barra_inferior.xml). La usan Calendario mensual, semanal y Tareas.
  */
 
 import android.app.Activity
@@ -26,7 +26,7 @@ import com.example.kivora.R
  * puede llamar configurarBarraInferior().
  *
  * @param activa opción que se marca como activa (R.id.navCalendario, etc.)
- *        o null si la pantalla no pertenece a ninguna.
+ *        o null si la pantalla no pertenece a ninguna (ej. Tareas).
  * @param alTocarCalendario qué hacer al tocar "Calendario". En el mensual no
  *        hace nada (ya estamos ahí); en el semanal regresa al mensual.
  */
