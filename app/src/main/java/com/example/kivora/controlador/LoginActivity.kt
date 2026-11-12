@@ -6,9 +6,10 @@ package com.example.kivora.controlador
  * ----------------------------------------------------------------------------
  *  Es la PRIMERA pantalla que aparece al ejecutar la app (LAUNCHER).
  *  Responsabilidades:
- *   - Pedir nombre y contraseña.
- *   - Validar que no estén vacíos.
- *   - Abrir la pantalla de Inicio (menú) mandando el nombre del usuario.
+ *   - Pedir correo y contraseña.
+ *   - Validar el correo (obligatorio, con @ y un punto) y la contraseña
+ *     (mínimo 8 caracteres, con letras y números) usando ValidadorCredenciales.
+ *   - Abrir la pantalla de Inicio (menú) mandando el nombre para el saludo.
  * ============================================================================
  */
 
@@ -21,14 +22,16 @@ import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.widget.doAfterTextChanged
 import com.example.kivora.R
+import com.example.kivora.herramientas.ValidadorCredenciales
 import com.google.android.material.textfield.TextInputEditText
 import com.google.android.material.textfield.TextInputLayout
 
 class LoginActivity : AppCompatActivity() {
 
-    private lateinit var tilNombre: TextInputLayout
-    private lateinit var etNombre: TextInputEditText
+    private lateinit var tilCorreo: TextInputLayout
+    private lateinit var etCorreo: TextInputEditText
     private lateinit var tilPassword: TextInputLayout
     private lateinit var etPassword: TextInputEditText
 
@@ -44,10 +47,14 @@ class LoginActivity : AppCompatActivity() {
             insets
         }
 
-        tilNombre = findViewById(R.id.tilNombre)
-        etNombre = findViewById(R.id.etNombre)
+        tilCorreo = findViewById(R.id.tilCorreo)
+        etCorreo = findViewById(R.id.etCorreo)
         tilPassword = findViewById(R.id.tilPassword)
         etPassword = findViewById(R.id.etPassword)
+
+        // El error se quita en cuanto el usuario empieza a corregir el campo
+        etCorreo.doAfterTextChanged { tilCorreo.error = null }
+        etPassword.doAfterTextChanged { tilPassword.error = null }
 
         findViewById<Button>(R.id.btnIniciarSesion).setOnClickListener { iniciarSesion() }
 
@@ -57,27 +64,28 @@ class LoginActivity : AppCompatActivity() {
     }
 
     private fun iniciarSesion() {
-        val nombre = etNombre.text?.toString()?.trim().orEmpty()
+        val correo = etCorreo.text?.toString()?.trim().orEmpty()
         val password = etPassword.text?.toString().orEmpty()
 
-        // Limpia errores anteriores
-        tilNombre.error = null
-        tilPassword.error = null
+        val errorCorreo = ValidadorCredenciales.validarCorreo(correo)
+        val errorPassword = ValidadorCredenciales.validarContrasena(password)
 
-        var valido = true
-        if (nombre.isEmpty()) {
-            tilNombre.error = "Escribe tu nombre"
-            valido = false
+        // Muestra cada error debajo de su campo (null = sin error)
+        tilCorreo.error = errorCorreo
+        tilPassword.error = errorPassword
+
+        if (errorCorreo != null) {
+            etCorreo.requestFocus()
+            return
         }
-        if (password.isEmpty()) {
-            tilPassword.error = "Escribe tu contraseña"
-            valido = false
+        if (errorPassword != null) {
+            etPassword.requestFocus()
+            return
         }
-        if (!valido) return
 
         // Va a la pantalla de Inicio (menú) con el nombre para el saludo
         val intent = Intent(this, InicioActivity::class.java)
-        intent.putExtra(InicioActivity.EXTRA_NOMBRE_USUARIO, nombre)
+        intent.putExtra(InicioActivity.EXTRA_NOMBRE_USUARIO, ValidadorCredenciales.nombreDesdeCorreo(correo))
         startActivity(intent)
         // Cerramos el login para que el botón "atrás" no regrese aquí
         finish()

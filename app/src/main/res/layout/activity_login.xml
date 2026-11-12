@@ -40,11 +40,11 @@
             android:textSize="13sp" />
 
         <com.google.android.material.textfield.TextInputLayout
-            android:id="@+id/tilNombre"
+            android:id="@+id/tilCorreo"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="36dp"
-            android:hint="Nombre de usuario"
+            android:hint="Correo electrónico"
             app:boxBackgroundColor="@color/kivora_campo"
             app:boxBackgroundMode="filled"
             app:boxCornerRadiusBottomEnd="16dp"
@@ -55,14 +55,14 @@
             app:boxStrokeWidthFocused="1dp"
             app:boxStrokeColor="@color/kivora_primario"
             app:hintTextColor="@color/kivora_primario"
-            app:startIconDrawable="@drawable/ic_person"
+            app:startIconDrawable="@drawable/ic_email"
             app:startIconTint="@color/kivora_texto">
 
             <com.google.android.material.textfield.TextInputEditText
-                android:id="@+id/etNombre"
+                android:id="@+id/etCorreo"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:inputType="textPersonName"
+                android:inputType="textEmailAddress"
                 android:maxLines="1"
                 android:textColor="@color/kivora_texto"
                 android:textSize="14sp" />
@@ -84,6 +84,8 @@
             app:boxStrokeWidthFocused="1dp"
             app:boxStrokeColor="@color/kivora_primario"
             app:endIconMode="password_toggle"
+            app:helperText="Mínimo 8 caracteres, con letras y números"
+            app:helperTextTextColor="@color/kivora_texto_suave"
             app:endIconTint="@color/kivora_texto"
             app:hintTextColor="@color/kivora_primario"
             app:startIconDrawable="@drawable/ic_lock"
