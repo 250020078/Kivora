@@ -223,9 +223,10 @@ class CalendarioMensualActivity : AppCompatActivity() {
                 if (evento.tipo == TipoEvento.CLASE) R.drawable.ic_perfil else R.drawable.ic_circulo
             )
             tarjeta.findViewById<TextView>(R.id.tvTituloEvento).text = evento.titulo
-            // Tareas muestran "Entregar en plataforma"; lo demás, su horario
+            // Tareas muestran "Materia · Entrega 23:59"; lo demás, su horario
             tarjeta.findViewById<TextView>(R.id.tvSubtituloEvento).text =
-                if (evento.tipo == TipoEvento.TAREA) evento.detalle else evento.rangoHoras()
+                if (evento.tipo == TipoEvento.TAREA) "${evento.detalle} · ${evento.rangoHoras()}"
+                else evento.rangoHoras()
 
             tarjeta.setOnClickListener {
                 Toast.makeText(this, evento.titulo, Toast.LENGTH_SHORT).show()

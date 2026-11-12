@@ -45,8 +45,7 @@ object RepositorioEventos {
             Plantilla("Entrenamiento personal", "Gimnasio", "18:00", "20:00", TipoEvento.ACTIVIDAD, R.color.kivora_arena)
         ),
         DayOfWeek.THURSDAY to listOf(
-            Plantilla("Taller de TI", "Laboratorio 3", "11:00", "13:00", TipoEvento.CLASE, R.color.kivora_azul),
-            Plantilla("Tarea de Programación", "Entregar en plataforma", "23:59", null, TipoEvento.TAREA, R.color.kivora_rosa)
+            Plantilla("Taller de TI", "Laboratorio 3", "11:00", "13:00", TipoEvento.CLASE, R.color.kivora_azul)
         ),
         DayOfWeek.FRIDAY to listOf(
             Plantilla("Psicología", "Aula 204", "08:00", "10:00", TipoEvento.CLASE, R.color.kivora_rosa),
@@ -54,27 +53,43 @@ object RepositorioEventos {
         ),
         DayOfWeek.SATURDAY to listOf(
             Plantilla("Clase de Psicología", "Aula 204", "08:00", "10:00", TipoEvento.CLASE, R.color.kivora_rosa),
-            Plantilla("Tarea de Programación", "Entregar en plataforma", "12:00", null, TipoEvento.TAREA, R.color.kivora_azul),
             Plantilla("Entrenamiento de Karate", "Dojo", "18:00", "20:00", TipoEvento.ACTIVIDAD, R.color.kivora_durazno)
         )
         // Domingo sin eventos: así también se prueba el "estado vacío"
     )
 
-    /** Eventos de una fecha, ordenados por hora de inicio. */
-    fun eventosDelDia(fecha: LocalDate): List<Evento> =
-        horario[fecha.dayOfWeek].orEmpty()
+    /**
+     * Eventos de una fecha, ordenados por hora de inicio.
+     * Junta las clases/actividades del horario con las tareas PENDIENTES
+     * que se entregan ese día (vienen de RepositorioTareas).
+     */
+    fun eventosDelDia(fecha: LocalDate): List<Evento> {
+        val delHorario = horario[fecha.dayOfWeek].orEmpty().map {
+            Evento(
+                titulo = it.titulo,
+                detalle = it.detalle,
+                fecha = fecha,
+                inicio = LocalTime.parse(it.inicio),
+                fin = it.fin?.let { f -> LocalTime.parse(f) },
+                tipo = it.tipo,
+                colorRes = it.colorRes
+            )
+        }
+        val tareas = RepositorioTareas.delDia(fecha)
+            .filter { !it.completada }
             .map {
                 Evento(
                     titulo = it.titulo,
-                    detalle = it.detalle,
+                    detalle = it.materia,
                     fecha = fecha,
-                    inicio = LocalTime.parse(it.inicio),
-                    fin = it.fin?.let { f -> LocalTime.parse(f) },
-                    tipo = it.tipo,
+                    inicio = it.horaEntrega,
+                    fin = null, // las tareas solo tienen hora de entrega
+                    tipo = TipoEvento.TAREA,
                     colorRes = it.colorRes
                 )
             }
-            .sortedBy { it.inicio }
+        return (delHorario + tareas).sortedBy { it.inicio }
+    }
 
     /** Para pintar el puntito bajo los días con eventos. */
     fun tieneEventos(fecha: LocalDate): Boolean = eventosDelDia(fecha).isNotEmpty()
