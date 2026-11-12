@@ -9,7 +9,9 @@ package com.example.kivora.controlador
  *   - Pedir correo y contraseña.
  *   - Validar el correo (obligatorio, con @ y un punto) y la contraseña
  *     (mínimo 8 caracteres, con letras y números) usando ValidadorCredenciales.
+ *   - Si el correo ya está registrado, revisar que la contraseña coincida.
  *   - Abrir la pantalla de Inicio (menú) mandando el nombre para el saludo.
+ *   - "Regístrate" abre la pantalla de Registro.
  * ============================================================================
  */
 
@@ -17,7 +19,6 @@ import android.content.Intent
 import android.os.Bundle
 import android.widget.Button
 import android.widget.TextView
-import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
@@ -25,6 +26,7 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.widget.doAfterTextChanged
 import com.example.kivora.R
 import com.example.kivora.herramientas.ValidadorCredenciales
+import com.example.kivora.modelo.RepositorioUsuarios
 import com.example.kivora.modelo.SesionUsuario
 import com.google.android.material.textfield.TextInputEditText
 import com.google.android.material.textfield.TextInputLayout
@@ -59,8 +61,9 @@ class LoginActivity : AppCompatActivity() {
 
         findViewById<Button>(R.id.btnIniciarSesion).setOnClickListener { iniciarSesion() }
 
+        // "Regístrate" abre la pantalla de Registro (CU-01)
         findViewById<TextView>(R.id.tvRegistrate).setOnClickListener {
-            Toast.makeText(this, "Registro: próximamente", Toast.LENGTH_SHORT).show()
+            startActivity(Intent(this, RegistroActivity::class.java))
         }
     }
 
@@ -84,8 +87,17 @@ class LoginActivity : AppCompatActivity() {
             return
         }
 
+        // Si el correo se registró en esta sesión, la contraseña debe coincidir.
+        // Un correo no registrado entra en modo demostración.
+        val cuenta = RepositorioUsuarios.buscar(correo)
+        if (cuenta != null && cuenta.contrasena != password) {
+            tilPassword.error = "Contraseña incorrecta"
+            etPassword.requestFocus()
+            return
+        }
+
         // Guarda la sesión (la usa Perfil) y va a Inicio con el nombre para el saludo
-        val nombre = ValidadorCredenciales.nombreDesdeCorreo(correo)
+        val nombre = cuenta?.nombre?.substringBefore(' ') ?: ValidadorCredenciales.nombreDesdeCorreo(correo)
         SesionUsuario.iniciar(nombre, correo)
         val intent = Intent(this, InicioActivity::class.java)
         intent.putExtra(InicioActivity.EXTRA_NOMBRE_USUARIO, nombre)

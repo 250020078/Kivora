@@ -27,6 +27,15 @@ class ValidadorCredencialesTest {
     @Test fun contrasenaConSimbolosEsInvalida() = assertNotNull(ValidadorCredenciales.validarContrasena("kivora2026!"))
     @Test fun contrasenaCorrectaEsValida() = assertNull(ValidadorCredenciales.validarContrasena("kivora2026"))
 
+    // ---------- Registro ----------
+    @Test fun nombreVacioEsInvalido() = assertNotNull(ValidadorCredenciales.validarNombre(""))
+    @Test fun nombreConNumerosEsInvalido() = assertNotNull(ValidadorCredenciales.validarNombre("Hecmar99"))
+    @Test fun nombreCorrectoEsValido() = assertNull(ValidadorCredenciales.validarNombre("Hecmar Arnoldo"))
+    @Test fun confirmacionDistintaEsInvalida() =
+        assertNotNull(ValidadorCredenciales.validarConfirmacion("kivora2026", "kivora2025"))
+    @Test fun confirmacionIgualEsValida() =
+        assertNull(ValidadorCredenciales.validarConfirmacion("kivora2026", "kivora2026"))
+
     // ---------- Saludo ----------
     @Test fun nombreSaleDelCorreo() =
         assertEquals("Hecmar", ValidadorCredenciales.nombreDesdeCorreo("hecmar.arnoldo@upve.edu.mx"))

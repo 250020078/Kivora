@@ -61,6 +61,12 @@
             android:name=".controlador.PerfilActivity"
             android:exported="false" />
 
+        <!-- PANTALLA 9: Registro. Se abre con "Regístrate" en el Login. -->
+        <activity
+            android:name=".controlador.RegistroActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
         <!-- Activity original de la plantilla (no se usa) -->
         <activity
             android:name=".MainActivity"
