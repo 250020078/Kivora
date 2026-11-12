@@ -12,49 +12,39 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.Kivora">
 
-        <!-- PANTALLA 4: Calendario mensual.
-             Por ahora es la pantalla de arranque (LAUNCHER) para que la pruebes
-             directo. Cuando tengas el login/inicio, mueve el <intent-filter>
-             a esa Activity. -->
+        <!-- PANTALLA 1: Iniciar sesión.
+             Es la pantalla de ARRANQUE (LAUNCHER): la primera que aparece
+             al ejecutar la app. -->
         <activity
-            android:name=".controlador.CalendarioMensualActivity"
-            android:exported="true">
+            android:name=".controlador.LoginActivity"
+            android:exported="true"
+            android:windowSoftInputMode="adjustResize">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
 
-        <!-- PANTALLA 5: Calendario semanal (se abre desde el mensual) -->
-        <activity
-            android:name=".controlador.CalendarioSemanalActivity"
-            android:exported="false" />
-
-        <!-- PANTALLA DE INICIO: registrada para que Android pueda abrirla
-             (sin esto la app se cierra con ActivityNotFoundException) -->
+        <!-- PANTALLA 2: Inicio (menú). Se abre después del login. -->
         <activity
             android:name=".controlador.InicioActivity"
             android:exported="false" />
 
-        <!-- Activity original del proyecto (ya no es la de arranque) -->
+        <!-- PANTALLA 3: Calendario mensual. Se abre desde "Calendario" en el menú. -->
+        <activity
+            android:name=".controlador.CalendarioMensualActivity"
+            android:exported="false" />
+
+        <!-- PANTALLA 4: Calendario semanal. Se abre con "Ver semana" en el mensual. -->
+        <activity
+            android:name=".controlador.CalendarioSemanalActivity"
+            android:exported="false" />
+
+        <!-- Activity original de la plantilla (no se usa) -->
         <activity
             android:name=".MainActivity"
             android:exported="false"
             android:theme="@style/Theme.Kivora" />
-
-        <activity android:name=".controlador.LoginActivity" android:exported="true">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
-        </activity>
-
-        <activity android:name=".controlador.InicioActivity" />
-        <activity android:name=".controlador.CalendarioMensualActivity" />
-        <activity android:name=".controlador.CalendarioSemanalActivity" />
-
     </application>
-
-
 
 </manifest>

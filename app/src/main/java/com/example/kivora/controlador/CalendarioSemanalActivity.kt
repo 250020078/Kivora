@@ -95,7 +95,8 @@ class CalendarioSemanalActivity : AppCompatActivity() {
             Toast.makeText(this, "Agregar evento: próximamente", Toast.LENGTH_SHORT).show()
         }
 
-        configurarBarraInferior()
+        // En la barra inferior, "Calendario" regresa al mes
+        configurarBarraInferior(alTocarCalendario = { regresarAlMes() })
         pintarTodo()
     }
 

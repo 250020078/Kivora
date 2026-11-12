@@ -2,6 +2,7 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/kivora_bg"
@@ -79,12 +80,13 @@
                 <com.google.android.material.card.MaterialCardView
                     android:id="@+id/atajoCalendario"
                     android:layout_width="0dp"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:foreground="?attr/selectableItemBackground"
                     android:layout_height="92dp"
                     android:layout_columnWeight="1"
                     android:layout_gravity="fill_horizontal"
                     android:layout_margin="6dp"
-                    android:clickable="true"
-                    android:focusable="true"
                     app:cardBackgroundColor="@android:color/white"
                     app:cardCornerRadius="16dp"
                     app:cardElevation="1dp">
@@ -114,7 +116,11 @@
 
                 <!-- Tareas -->
                 <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/atajoTareas"
                     android:layout_width="0dp"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:foreground="?attr/selectableItemBackground"
                     android:layout_height="92dp"
                     android:layout_columnWeight="1"
                     android:layout_gravity="fill_horizontal"
@@ -148,7 +154,11 @@
 
                 <!-- Notas -->
                 <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/atajoNotas"
                     android:layout_width="0dp"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:foreground="?attr/selectableItemBackground"
                     android:layout_height="92dp"
                     android:layout_columnWeight="1"
                     android:layout_gravity="fill_horizontal"
@@ -182,7 +192,11 @@
 
                 <!-- Horario -->
                 <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/atajoHorario"
                     android:layout_width="0dp"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:foreground="?attr/selectableItemBackground"
                     android:layout_height="92dp"
                     android:layout_columnWeight="1"
                     android:layout_gravity="fill_horizontal"
@@ -216,7 +230,11 @@
 
                 <!-- Metas -->
                 <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/atajoMetas"
                     android:layout_width="0dp"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:foreground="?attr/selectableItemBackground"
                     android:layout_height="92dp"
                     android:layout_columnWeight="1"
                     android:layout_gravity="fill_horizontal"
@@ -250,7 +268,11 @@
 
                 <!-- Más -->
                 <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/atajoMas"
                     android:layout_width="0dp"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:foreground="?attr/selectableItemBackground"
                     android:layout_height="92dp"
                     android:layout_columnWeight="1"
                     android:layout_gravity="fill_horizontal"
