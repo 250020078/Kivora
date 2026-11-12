@@ -50,6 +50,12 @@
             android:name=".controlador.MetasActivity"
             android:exported="false" />
 
+        <!-- PANTALLA 7: Notas. Se abre desde "Notas" en el menú de Inicio. -->
+        <activity
+            android:name=".controlador.NotasActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
         <!-- Activity original de la plantilla (no se usa) -->
         <activity
             android:name=".MainActivity"

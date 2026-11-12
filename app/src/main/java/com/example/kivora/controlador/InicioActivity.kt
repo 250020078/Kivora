@@ -57,7 +57,9 @@ class InicioActivity : AppCompatActivity() {
         binding.atajoTareas.setOnClickListener {
             startActivity(Intent(this, TareasActivity::class.java))
         }
-        binding.atajoNotas.setOnClickListener { proximamente("Notas") }
+        binding.atajoNotas.setOnClickListener {
+            startActivity(Intent(this, NotasActivity::class.java))
+        }
         binding.atajoHorario.setOnClickListener { proximamente("Horario") }
         binding.atajoMetas.setOnClickListener {
             startActivity(Intent(this, MetasActivity::class.java))

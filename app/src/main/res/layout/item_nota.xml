@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    TARJETA DE NOTA (pantalla Notas)
+      ▌ Patrón MVC
+      ▌ Modelo: datos. Vista: layouts XML. Controlador: …
+      ▌ Editada: mar 10 nov, 18:30
+    - Tocar la tarjeta abre la nota para editarla.
+    - Mantener presionado pregunta si se quiere eliminar.
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginBottom="10dp"
+    android:background="@drawable/bg_tarjeta"
+    android:clickable="true"
+    android:focusable="true"
+    android:foreground="?attr/selectableItemBackground"
+    android:orientation="horizontal"
+    android:padding="12dp">
+
+    <View
+        android:layout_width="6dp"
+        android:layout_height="match_parent"
+        android:background="@drawable/bg_barra_categoria"
+        android:backgroundTint="@color/kivora_arena" />
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="12dp"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/tvTituloNota"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:text="Patrón MVC"
+            android:textColor="@color/kivora_texto"
+            android:textSize="15sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/tvContenidoNota"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:ellipsize="end"
+            android:maxLines="3"
+            android:text="Modelo: datos. Vista: layouts XML. Controlador: Activities."
+            android:textColor="@color/kivora_texto"
+            android:textSize="13sp" />
+
+        <TextView
+            android:id="@+id/tvFechaNota"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:text="Editada: mar 10 nov, 18:30"
+            android:textColor="@color/kivora_texto_suave"
+            android:textSize="11sp" />
+    </LinearLayout>
+
+</LinearLayout>
