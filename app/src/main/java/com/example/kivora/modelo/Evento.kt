@@ -23,5 +23,6 @@ data class Evento(
     val inicio: LocalTime,
     val fin: LocalTime?,
     val tipo: TipoEvento,
-    @ColorRes val colorRes: Int
+    @ColorRes val colorRes: Int,
+    val recordatorio: Boolean = false // true = avisar 15 min antes (ServicioRecordatorio)
 )
