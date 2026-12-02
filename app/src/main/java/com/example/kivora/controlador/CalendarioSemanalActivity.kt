@@ -106,7 +106,8 @@ class CalendarioSemanalActivity : AppCompatActivity() {
             mostrarFormularioEvento()
         }
 
-        configurarBarraInferior()
+        // En la barra inferior, "Calendario" regresa al mes
+        configurarBarraInferior(alTocarCalendario = { regresarAlMes() })
         pintarTodo()
     }
 

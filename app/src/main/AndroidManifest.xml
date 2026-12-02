@@ -12,38 +12,66 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.Kivora">
 
-        <!-- Pantalla de arranque: Login (valida contra la base de datos).
-             Si ya hay sesión guardada, salta directo a Inicio. -->
+        <!-- PANTALLA 1: Iniciar sesión.
+             Es la pantalla de ARRANQUE (LAUNCHER): la primera que aparece
+             al ejecutar la app. -->
         <activity
             android:name=".controlador.LoginActivity"
-            android:exported="true">
+            android:exported="true"
+            android:windowSoftInputMode="adjustResize">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
 
-        <!-- Inicio: saludo + eventos de hoy -->
+        <!-- PANTALLA 2: Inicio (menú). Se abre después del login. -->
         <activity
             android:name=".controlador.InicioActivity"
             android:exported="false" />
 
-        <!-- PANTALLA 4: Calendario mensual -->
+        <!-- PANTALLA 3: Calendario mensual. Se abre desde "Calendario" en el menú. -->
         <activity
             android:name=".controlador.CalendarioMensualActivity"
             android:exported="false" />
 
-        <!-- PANTALLA 5: Calendario semanal (se abre desde el mensual) -->
+        <!-- PANTALLA 4: Calendario semanal. Se abre con "Ver semana" en el mensual. -->
         <activity
             android:name=".controlador.CalendarioSemanalActivity"
             android:exported="false" />
 
-        <!-- Activity original del proyecto (ya no es la de arranque) -->
+        <!-- PANTALLA 5: Tareas. Se abre desde "Tareas" en el menú de Inicio. -->
+        <activity
+            android:name=".controlador.TareasActivity"
+            android:exported="false" />
+
+        <!-- PANTALLA 6: Metas. Se abre desde "Metas" en el menú de Inicio. -->
+        <activity
+            android:name=".controlador.MetasActivity"
+            android:exported="false" />
+
+        <!-- PANTALLA 7: Notas. Se abre desde "Notas" en el menú de Inicio. -->
+        <activity
+            android:name=".controlador.NotasActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
+        <!-- PANTALLA 8: Perfil. Se abre desde "Perfil" en la barra inferior. -->
+        <activity
+            android:name=".controlador.PerfilActivity"
+            android:exported="false" />
+
+        <!-- PANTALLA 9: Registro. Se abre con "Regístrate" en el Login. -->
+        <activity
+            android:name=".controlador.RegistroActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
+        <!-- Activity original de la plantilla (no se usa) -->
         <activity
             android:name=".MainActivity"
             android:exported="false"
             android:theme="@style/Theme.Kivora" />
-
     </application>
 
 </manifest>

@@ -3,77 +3,104 @@ package com.example.kivora.modelo
 
 /*
  * MODELO — RepositorioEventos.kt
- * Fuente de los eventos del calendario. Ahora lee y guarda en la base de
- * datos SQLite (tabla "evento") a través de EventoDAO, siempre para el
- * usuario que inició sesión. Los controladores solo hablan con este objeto,
- * nunca directo con la base de datos.
+ * Fuente de los eventos. Por ahora simula el horario del estudiante;
+ * cuando uses Room o Firebase, solo cambias eventosDelDia() y los
+ * controladores siguen funcionando igual.
  */
 
-import android.content.Context
+import androidx.annotation.ColorRes
 import com.example.kivora.R
-import com.example.kivora.modelo.database.EventoDAO
-import com.example.kivora.modelo.database.Sesion
+import java.time.DayOfWeek
 import java.time.LocalDate
-import java.time.YearMonth
+import java.time.LocalTime
 
+// Simula el horario semanal. Se organiza POR DÍA DE LA SEMANA para que
+// cualquier mes o semana que abras tenga información.
+// Cuando uses una base de datos (Room o Firebase), solo cambias eventosDelDia().
 object RepositorioEventos {
 
-    /** Color por defecto según el tipo de evento. */
-    fun colorPorTipo(tipo: TipoEvento): Int = when (tipo) {
-        TipoEvento.CLASE -> R.color.kivora_azul
-        TipoEvento.TAREA -> R.color.kivora_rosa
-        TipoEvento.ACTIVIDAD -> R.color.kivora_durazno
+    private class Plantilla(
+        val titulo: String,
+        val detalle: String,
+        val inicio: String,
+        val fin: String?,
+        val tipo: TipoEvento,
+        @ColorRes val colorRes: Int
+    )
+
+    private val horario: Map<DayOfWeek, List<Plantilla>> = mapOf(
+        DayOfWeek.MONDAY to listOf(
+            Plantilla("Psicología", "Aula 204", "08:00", "10:00", TipoEvento.CLASE, R.color.kivora_rosa),
+            Plantilla("Taller de TI", "Laboratorio 3", "11:00", "13:00", TipoEvento.CLASE, R.color.kivora_azul),
+            Plantilla("Karate", "Dojo", "16:00", "17:00", TipoEvento.ACTIVIDAD, R.color.kivora_durazno)
+        ),
+        DayOfWeek.TUESDAY to listOf(
+            Plantilla("Psicología", "Aula 204", "08:00", "10:00", TipoEvento.CLASE, R.color.kivora_rosa),
+            Plantilla("Descanso / Comer", "", "14:40", "16:00", TipoEvento.ACTIVIDAD, R.color.kivora_arena),
+            Plantilla("Apoyo a niños (Karate)", "Dojo", "17:00", "18:00", TipoEvento.ACTIVIDAD, R.color.kivora_lavanda)
+        ),
+        DayOfWeek.WEDNESDAY to listOf(
+            Plantilla("Programación", "Aula 105", "09:00", "11:00", TipoEvento.CLASE, R.color.kivora_azul),
+            Plantilla("Karate", "Dojo", "16:00", "17:00", TipoEvento.ACTIVIDAD, R.color.kivora_durazno),
+            Plantilla("Entrenamiento personal", "Gimnasio", "18:00", "20:00", TipoEvento.ACTIVIDAD, R.color.kivora_arena)
+        ),
+        DayOfWeek.THURSDAY to listOf(
+            Plantilla("Taller de TI", "Laboratorio 3", "11:00", "13:00", TipoEvento.CLASE, R.color.kivora_azul)
+        ),
+        DayOfWeek.FRIDAY to listOf(
+            Plantilla("Psicología", "Aula 204", "08:00", "10:00", TipoEvento.CLASE, R.color.kivora_rosa),
+            Plantilla("Entrenamiento de Karate", "Dojo", "18:00", "20:00", TipoEvento.ACTIVIDAD, R.color.kivora_durazno)
+        ),
+        DayOfWeek.SATURDAY to listOf(
+            Plantilla("Clase de Psicología", "Aula 204", "08:00", "10:00", TipoEvento.CLASE, R.color.kivora_rosa),
+            Plantilla("Entrenamiento de Karate", "Dojo", "18:00", "20:00", TipoEvento.ACTIVIDAD, R.color.kivora_durazno)
+        )
+        // Domingo sin eventos: así también se prueba el "estado vacío"
+    )
+
+    // Eventos que el usuario registra con el botón "+" del calendario (CU-06)
+    private val eventosRegistrados = mutableListOf<Evento>()
+
+    /** Guarda un evento nuevo; aparece en el calendario mensual, semanal e Inicio. */
+    fun agregar(evento: Evento) {
+        eventosRegistrados.add(evento)
     }
 
-    /** Eventos de una fecha, ordenados por hora de inicio. */
-    fun eventosDelDia(context: Context, fecha: LocalDate): List<Evento> {
-        val usuarioId = Sesion.usuarioId(context)
-        if (usuarioId == Sesion.SIN_SESION) return emptyList()
-        return EventoDAO(context).eventosDelDia(usuarioId, fecha)
-    }
-
-    /** Días del mes con eventos (para pintar los puntitos). */
-    fun fechasConEventos(context: Context, mes: YearMonth): Set<LocalDate> {
-        val usuarioId = Sesion.usuarioId(context)
-        if (usuarioId == Sesion.SIN_SESION) return emptySet()
-        return EventoDAO(context).fechasConEventos(usuarioId, mes)
-    }
-
-    /** Para pintar el puntito bajo un día concreto. */
-    fun tieneEventos(context: Context, fecha: LocalDate): Boolean =
-        eventosDelDia(context, fecha).isNotEmpty()
-
-    // ------------------------------------------------------------------
-    //  Registro de un evento (diagrama de secuencia "Registro de evento")
-    // ------------------------------------------------------------------
-
-    sealed class Resultado {
-        data class Guardado(val id: Long) : Resultado()
-        data class Error(val mensaje: String) : Resultado()
-    }
-
-    /** Valida los datos y, si son correctos, guarda el evento en la base de datos. */
-    fun registrarEvento(context: Context, evento: Evento): Resultado {
-        val usuarioId = Sesion.usuarioId(context)
-        if (usuarioId == Sesion.SIN_SESION) return Resultado.Error("Inicia sesión para guardar eventos")
-
-        validar(evento)?.let { return Resultado.Error(it) }
-
-        val dao = EventoDAO(context)
-        if (evento.fin != null && dao.hayConflicto(usuarioId, evento.fecha, evento.inicio, evento.fin)) {
-            return Resultado.Error("Ya tienes otro evento en ese horario")
+    /**
+     * Eventos de una fecha, ordenados por hora de inicio.
+     * Junta las clases/actividades del horario con las tareas PENDIENTES
+     * que se entregan ese día (vienen de RepositorioTareas)
+     * y los eventos que registró el usuario.
+     */
+    fun eventosDelDia(fecha: LocalDate): List<Evento> {
+        val delHorario = horario[fecha.dayOfWeek].orEmpty().map {
+            Evento(
+                titulo = it.titulo,
+                detalle = it.detalle,
+                fecha = fecha,
+                inicio = LocalTime.parse(it.inicio),
+                fin = it.fin?.let { f -> LocalTime.parse(f) },
+                tipo = it.tipo,
+                colorRes = it.colorRes
+            )
         }
-
-        val id = dao.insertar(usuarioId, evento)
-        return if (id == -1L) Resultado.Error("No se pudo guardar el evento")
-        else Resultado.Guardado(id)
+        val tareas = RepositorioTareas.delDia(fecha)
+            .filter { !it.completada }
+            .map {
+                Evento(
+                    titulo = it.titulo,
+                    detalle = it.materia,
+                    fecha = fecha,
+                    inicio = it.horaEntrega,
+                    fin = null, // las tareas solo tienen hora de entrega
+                    tipo = TipoEvento.TAREA,
+                    colorRes = it.colorRes
+                )
+            }
+        val registrados = eventosRegistrados.filter { it.fecha == fecha }
+        return (delHorario + tareas + registrados).sortedBy { it.inicio }
     }
 
-    fun eliminarEvento(context: Context, id: Long): Boolean = EventoDAO(context).eliminar(id)
-
-    private fun validar(e: Evento): String? = when {
-        e.titulo.isBlank() -> "Escribe un título"
-        e.fin != null && !e.fin.isAfter(e.inicio) -> "La hora de fin debe ser después de la de inicio"
-        else -> null
-    }
+    /** Para pintar el puntito bajo los días con eventos. */
+    fun tieneEventos(fecha: LocalDate): Boolean = eventosDelDia(fecha).isNotEmpty()
 }
