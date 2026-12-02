@@ -8,6 +8,7 @@ package com.example.kivora.controlador
  */
 
 import android.app.Activity
+import android.content.Intent
 import android.view.View
 import android.widget.Toast
 import com.example.kivora.R
@@ -18,7 +19,11 @@ import com.example.kivora.R
 // pantallas, cambia el Toast por un startActivity(...).
 fun Activity.configurarBarraInferior() {
     findViewById<View>(R.id.navInicio).setOnClickListener {
-        Toast.makeText(this, "Inicio: próximamente", Toast.LENGTH_SHORT).show()
+        // Regresa a la pantalla de Inicio que ya está abierta (sin duplicarla)
+        startActivity(
+            Intent(this, InicioActivity::class.java)
+                .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+        )
     }
     findViewById<View>(R.id.navCalendario).setOnClickListener {
         // Ya estamos en Calendario: no hace nada

@@ -13,6 +13,7 @@ package com.example.kivora.controlador
  * ============================================================================
  */
 
+import android.app.TimePickerDialog
 import android.content.Intent
 import android.content.res.ColorStateList
 import android.graphics.Typeface
@@ -20,11 +21,13 @@ import android.os.Bundle
 import android.view.View
 import android.widget.ImageButton
 import android.widget.LinearLayout
+import android.widget.RadioGroup
 import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.addCallback
 import androidx.activity.enableEdgeToEdge
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
@@ -32,12 +35,20 @@ import androidx.core.view.WindowInsetsCompat
 import com.example.kivora.R
 import com.example.kivora.herramientas.EXTRA_FECHA
 import com.example.kivora.herramientas.LETRAS_SEMANA
+import com.example.kivora.herramientas.diaYMesEs
 import com.example.kivora.herramientas.mesCortoEs
 import com.example.kivora.herramientas.rangoHoras
+import com.example.kivora.modelo.Evento
 import com.example.kivora.modelo.RepositorioEventos
+import com.example.kivora.modelo.TipoEvento
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.floatingactionbutton.FloatingActionButton
+import com.google.android.material.textfield.TextInputEditText
+import com.google.android.material.textfield.TextInputLayout
 import java.time.DayOfWeek
 import java.time.LocalDate
+import java.time.LocalTime
+import java.time.format.DateTimeFormatter
 import java.time.temporal.TemporalAdjusters
 
 class CalendarioSemanalActivity : AppCompatActivity() {
@@ -90,9 +101,9 @@ class CalendarioSemanalActivity : AppCompatActivity() {
         findViewById<TextView>(R.id.tvVolverMes).setOnClickListener { regresarAlMes() }
         onBackPressedDispatcher.addCallback(this) { regresarAlMes() }
 
-        // Botón "+": aquí se abrirá la pantalla 11 (Nuevo evento)
+        // Botón "+": formulario para registrar un evento en la base de datos
         findViewById<FloatingActionButton>(R.id.fabAgregar).setOnClickListener {
-            Toast.makeText(this, "Agregar evento: próximamente", Toast.LENGTH_SHORT).show()
+            mostrarFormularioEvento()
         }
 
         configurarBarraInferior()
@@ -175,7 +186,7 @@ class CalendarioSemanalActivity : AppCompatActivity() {
     // ------------------------------------------------------------------------
     private fun pintarBloques() {
         contenedorBloques.removeAllViews()
-        val eventos = RepositorioEventos.eventosDelDia(fechaSeleccionada)
+        val eventos = RepositorioEventos.eventosDelDia(this, fechaSeleccionada)
 
         // Sin eventos: se oculta la lista y se muestra el mensaje
         scrollBloques.visibility = if (eventos.isEmpty()) View.GONE else View.VISIBLE
@@ -198,9 +209,114 @@ class CalendarioSemanalActivity : AppCompatActivity() {
             tvDetalle.visibility = if (evento.detalle.isBlank()) View.GONE else View.VISIBLE
 
             bloque.setOnClickListener {
-                Toast.makeText(this, evento.titulo, Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, "Mantén presionado para eliminar", Toast.LENGTH_SHORT).show()
+            }
+            // Mantener presionado: eliminar el evento de la base de datos
+            bloque.setOnLongClickListener {
+                confirmarEliminar(evento)
+                true
             }
             contenedorBloques.addView(bloque)
         }
+    }
+
+    // ------------------------------------------------------------------------
+    // Registrar evento (diagrama de secuencia: Pantalla -> Repositorio -> DAO -> BD)
+    // ------------------------------------------------------------------------
+    private fun mostrarFormularioEvento() {
+        val vista = layoutInflater.inflate(R.layout.dialog_nuevo_evento, null)
+        val tilTitulo = vista.findViewById<TextInputLayout>(R.id.tilTituloEvento)
+        val etTitulo = vista.findViewById<TextInputEditText>(R.id.etTituloEvento)
+        val etDetalle = vista.findViewById<TextInputEditText>(R.id.etDetalleEvento)
+        val rgTipo = vista.findViewById<RadioGroup>(R.id.rgTipoEvento)
+        val tvInicio = vista.findViewById<TextView>(R.id.tvHoraInicio)
+        val tvFin = vista.findViewById<TextView>(R.id.tvHoraFin)
+
+        vista.findViewById<TextView>(R.id.tvFechaEvento).text =
+            "Para el ${fechaSeleccionada.diaYMesEs()}"
+
+        var inicio = LocalTime.of(8, 0)
+        var fin = LocalTime.of(9, 0)
+        val formato = DateTimeFormatter.ofPattern("HH:mm")
+
+        fun tipoElegido() = when (rgTipo.checkedRadioButtonId) {
+            R.id.rbTarea -> TipoEvento.TAREA
+            R.id.rbActividad -> TipoEvento.ACTIVIDAD
+            else -> TipoEvento.CLASE
+        }
+
+        // Las tareas solo tienen hora de entrega: se oculta la hora de fin
+        fun refrescarHoras() {
+            val esTarea = tipoElegido() == TipoEvento.TAREA
+            tvInicio.text = (if (esTarea) "Entrega  " else "Inicio  ") + inicio.format(formato)
+            tvFin.text = "Fin  " + fin.format(formato)
+            tvFin.visibility = if (esTarea) View.GONE else View.VISIBLE
+        }
+
+        tvInicio.setOnClickListener {
+            TimePickerDialog(this, { _, h, m ->
+                inicio = LocalTime.of(h, m)
+                // Si el inicio queda después del fin, recorre el fin una hora
+                if (!fin.isAfter(inicio)) fin = if (inicio.hour >= 23) LocalTime.of(23, 59) else inicio.plusHours(1)
+                refrescarHoras()
+            }, inicio.hour, inicio.minute, true).show()
+        }
+        tvFin.setOnClickListener {
+            TimePickerDialog(this, { _, h, m ->
+                fin = LocalTime.of(h, m)
+                refrescarHoras()
+            }, fin.hour, fin.minute, true).show()
+        }
+        rgTipo.setOnCheckedChangeListener { _, _ -> refrescarHoras() }
+        refrescarHoras()
+
+        val dialogo = MaterialAlertDialogBuilder(this)
+            .setTitle("Nuevo evento")
+            .setView(vista)
+            .setNegativeButton("Cancelar", null)
+            .setPositiveButton("Guardar", null) // se asigna abajo para no cerrar si hay error
+            .create()
+
+        dialogo.setOnShowListener {
+            dialogo.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+                val tipo = tipoElegido()
+                val evento = Evento(
+                    titulo = etTitulo.text?.toString().orEmpty(),
+                    detalle = etDetalle.text?.toString().orEmpty(),
+                    fecha = fechaSeleccionada,
+                    inicio = inicio,
+                    fin = if (tipo == TipoEvento.TAREA) null else fin,
+                    tipo = tipo,
+                    colorRes = RepositorioEventos.colorPorTipo(tipo)
+                )
+
+                when (val r = RepositorioEventos.registrarEvento(this, evento)) {
+                    is RepositorioEventos.Resultado.Guardado -> {
+                        Toast.makeText(this, "Evento guardado", Toast.LENGTH_SHORT).show()
+                        dialogo.dismiss()
+                        pintarTodo()
+                    }
+                    is RepositorioEventos.Resultado.Error -> {
+                        if (etTitulo.text.isNullOrBlank()) tilTitulo.error = r.mensaje
+                        else Toast.makeText(this, r.mensaje, Toast.LENGTH_LONG).show()
+                    }
+                }
+            }
+        }
+        dialogo.show()
+    }
+
+    private fun confirmarEliminar(evento: Evento) {
+        MaterialAlertDialogBuilder(this)
+            .setTitle("Eliminar evento")
+            .setMessage("¿Eliminar \"${evento.titulo}\"?")
+            .setNegativeButton("Cancelar", null)
+            .setPositiveButton("Eliminar") { _, _ ->
+                if (RepositorioEventos.eliminarEvento(this, evento.id)) {
+                    Toast.makeText(this, "Evento eliminado", Toast.LENGTH_SHORT).show()
+                    pintarTodo()
+                }
+            }
+            .show()
     }
 }
