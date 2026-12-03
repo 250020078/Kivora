@@ -160,9 +160,6 @@ class CalendarioMensualActivity : AppCompatActivity() {
         val diasDelMes = mesVisible.lengthOfMonth()
         val filas = (desfase + diasDelMes + 6) / 7 // división redondeando hacia arriba
 
-        // Una sola consulta a la base de datos para todos los puntitos del mes
-        val diasConEventos = RepositorioEventos.fechasConEventos(this, mesVisible)
-
         val inflater = layoutInflater
         val colorTexto = ContextCompat.getColor(this, R.color.kivora_texto)
         val colorBlanco = ContextCompat.getColor(this, R.color.white)
@@ -210,7 +207,7 @@ class CalendarioMensualActivity : AppCompatActivity() {
 
                     // Puntito solo si hay eventos y el día no está seleccionado
                     vPunto.visibility =
-                        if (fecha in diasConEventos && !seleccionado) View.VISIBLE
+                        if (RepositorioEventos.tieneEventos(fecha) && !seleccionado) View.VISIBLE
                         else View.INVISIBLE
 
                     // Al tocar un día: se selecciona y se redibuja todo
@@ -234,7 +231,7 @@ class CalendarioMensualActivity : AppCompatActivity() {
             else "Eventos del ${fechaSeleccionada.diaYMesEs()}"
 
         contenedorEventos.removeAllViews()
-        val eventos = RepositorioEventos.eventosDelDia(this, fechaSeleccionada)
+        val eventos = RepositorioEventos.eventosDelDia(fechaSeleccionada)
 
         // Estado vacío: un mensaje amable en lugar de una pantalla en blanco
         tvSinEventos.visibility = if (eventos.isEmpty()) View.VISIBLE else View.GONE
