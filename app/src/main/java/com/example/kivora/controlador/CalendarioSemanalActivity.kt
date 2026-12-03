@@ -97,6 +97,11 @@ class CalendarioSemanalActivity : AppCompatActivity() {
 
         // En la barra inferior, "Calendario" regresa al mes
         configurarBarraInferior(alTocarCalendario = { regresarAlMes() })
+    }
+
+    // Se repinta al volver, por si cambió algo en otra pantalla
+    override fun onResume() {
+        super.onResume()
         pintarTodo()
     }
 

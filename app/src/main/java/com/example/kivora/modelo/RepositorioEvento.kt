@@ -1,89 +1,73 @@
 package com.example.kivora.modelo
 
-
 /*
  * MODELO — RepositorioEventos.kt
- * Fuente de los eventos. Por ahora simula el horario del estudiante;
- * cuando uses Room o Firebase, solo cambias eventosDelDia() y los
- * controladores siguen funcionando igual.
+ * Fuente de los eventos del calendario. Junta tres tablas de SQLite:
+ *   - "horario": clases y actividades que se repiten cada semana.
+ *   - "tareas":  tareas PENDIENTES que se entregan ese día (RepositorioTareas).
+ *   - "eventos": los que el usuario registra con el botón "+" (CU-06).
  */
 
-import androidx.annotation.ColorRes
-import com.example.kivora.R
-import java.time.DayOfWeek
+import android.content.ContentValues
+import android.database.Cursor
+import com.example.kivora.modelo.Tablas.Eventos as E
+import com.example.kivora.modelo.Tablas.Horario as H
+import com.example.kivora.modelo.database.DatabaseHelper
+import com.example.kivora.modelo.database.aEnteroBD
+import com.example.kivora.modelo.database.aFecha
+import com.example.kivora.modelo.database.aHora
+import com.example.kivora.modelo.database.aLista
+import com.example.kivora.modelo.database.aTextoBD
+import com.example.kivora.modelo.database.booleano
+import com.example.kivora.modelo.database.largo
+import com.example.kivora.modelo.database.texto
+import com.example.kivora.modelo.database.textoONulo
 import java.time.LocalDate
-import java.time.LocalTime
 
-// Simula el horario semanal. Se organiza POR DÍA DE LA SEMANA para que
-// cualquier mes o semana que abras tenga información.
-// Cuando uses una base de datos (Room o Firebase), solo cambias eventosDelDia().
 object RepositorioEventos {
 
-    private class Plantilla(
-        val titulo: String,
-        val detalle: String,
-        val inicio: String,
-        val fin: String?,
-        val tipo: TipoEvento,
-        @ColorRes val colorRes: Int
-    )
-
-    private val horario: Map<DayOfWeek, List<Plantilla>> = mapOf(
-        DayOfWeek.MONDAY to listOf(
-            Plantilla("Psicología", "Aula 204", "08:00", "10:00", TipoEvento.CLASE, R.color.kivora_rosa),
-            Plantilla("Taller de TI", "Laboratorio 3", "11:00", "13:00", TipoEvento.CLASE, R.color.kivora_azul),
-            Plantilla("Karate", "Dojo", "16:00", "17:00", TipoEvento.ACTIVIDAD, R.color.kivora_durazno)
-        ),
-        DayOfWeek.TUESDAY to listOf(
-            Plantilla("Psicología", "Aula 204", "08:00", "10:00", TipoEvento.CLASE, R.color.kivora_rosa),
-            Plantilla("Descanso / Comer", "", "14:40", "16:00", TipoEvento.ACTIVIDAD, R.color.kivora_arena),
-            Plantilla("Apoyo a niños (Karate)", "Dojo", "17:00", "18:00", TipoEvento.ACTIVIDAD, R.color.kivora_lavanda)
-        ),
-        DayOfWeek.WEDNESDAY to listOf(
-            Plantilla("Programación", "Aula 105", "09:00", "11:00", TipoEvento.CLASE, R.color.kivora_azul),
-            Plantilla("Karate", "Dojo", "16:00", "17:00", TipoEvento.ACTIVIDAD, R.color.kivora_durazno),
-            Plantilla("Entrenamiento personal", "Gimnasio", "18:00", "20:00", TipoEvento.ACTIVIDAD, R.color.kivora_arena)
-        ),
-        DayOfWeek.THURSDAY to listOf(
-            Plantilla("Taller de TI", "Laboratorio 3", "11:00", "13:00", TipoEvento.CLASE, R.color.kivora_azul)
-        ),
-        DayOfWeek.FRIDAY to listOf(
-            Plantilla("Psicología", "Aula 204", "08:00", "10:00", TipoEvento.CLASE, R.color.kivora_rosa),
-            Plantilla("Entrenamiento de Karate", "Dojo", "18:00", "20:00", TipoEvento.ACTIVIDAD, R.color.kivora_durazno)
-        ),
-        DayOfWeek.SATURDAY to listOf(
-            Plantilla("Clase de Psicología", "Aula 204", "08:00", "10:00", TipoEvento.CLASE, R.color.kivora_rosa),
-            Plantilla("Entrenamiento de Karate", "Dojo", "18:00", "20:00", TipoEvento.ACTIVIDAD, R.color.kivora_durazno)
-        )
-        // Domingo sin eventos: así también se prueba el "estado vacío"
-    )
-
-    // Eventos que el usuario registra con el botón "+" del calendario (CU-06)
-    private val eventosRegistrados = mutableListOf<Evento>()
-
-    /** Guarda un evento nuevo; aparece en el calendario mensual, semanal e Inicio. */
-    fun agregar(evento: Evento) {
-        eventosRegistrados.add(evento)
-    }
+    private val bd get() = DatabaseHelper.bd
 
     /**
-     * Eventos de una fecha, ordenados por hora de inicio.
-     * Junta las clases/actividades del horario con las tareas PENDIENTES
-     * que se entregan ese día (vienen de RepositorioTareas)
-     * y los eventos que registró el usuario.
+     * Guarda un evento nuevo; aparece en el calendario mensual, semanal e Inicio.
+     * @return el mismo evento ya con su id de la base de datos.
      */
+    fun agregar(evento: Evento): Evento {
+        val id = bd.insert(E.TABLA, null, ContentValues().apply {
+            put(E.TITULO, evento.titulo)
+            put(E.DETALLE, evento.detalle)
+            put(E.FECHA, evento.fecha.aTextoBD())
+            put(E.HORA_INICIO, evento.inicio.aTextoBD())
+            put(E.HORA_FIN, evento.fin?.aTextoBD())
+            put(E.TIPO, evento.tipo.name)
+            put(E.COLOR, Colores.aNombre(evento.colorRes))
+            put(E.RECORDATORIO, evento.recordatorio.aEnteroBD())
+        })
+        return evento.copy(id = id)
+    }
+
+    fun eliminar(id: Long) {
+        // Su recordatorio se borra solo (ON DELETE CASCADE)
+        bd.delete(E.TABLA, "${E.ID} = ?", arrayOf(id.toString()))
+    }
+
+    /** Eventos de una fecha (horario + tareas pendientes + registrados), ordenados por hora. */
     fun eventosDelDia(fecha: LocalDate): List<Evento> {
-        val delHorario = horario[fecha.dayOfWeek].orEmpty().map {
+        val delHorario = bd.query(
+            H.TABLA, null, "${H.DIA_SEMANA} = ?", arrayOf(fecha.dayOfWeek.value.toString()),
+            null, null, null
+        ).aLista { c ->
             Evento(
-                titulo = it.titulo,
-                detalle = it.detalle,
+                titulo = c.texto(H.TITULO),
+                detalle = c.texto(H.DETALLE),
                 fecha = fecha,
-                inicio = LocalTime.parse(it.inicio),
-                fin = it.fin?.let { f -> LocalTime.parse(f) },
-                tipo = it.tipo,
-                colorRes = it.colorRes
+                inicio = c.texto(H.HORA_INICIO).aHora(),
+                fin = c.textoONulo(H.HORA_FIN)?.aHora(),
+                tipo = TipoEvento.valueOf(c.texto(H.TIPO)),
+                colorRes = Colores.aRecurso(c.texto(H.COLOR))
             )
         }
+
         val tareas = RepositorioTareas.delDia(fecha)
             .filter { !it.completada }
             .map {
@@ -97,10 +81,30 @@ object RepositorioEventos {
                     colorRes = it.colorRes
                 )
             }
-        val registrados = eventosRegistrados.filter { it.fecha == fecha }
+
+        val registrados = bd.query(
+            E.TABLA, null, "${E.FECHA} = ?", arrayOf(fecha.aTextoBD()), null, null, null
+        ).aLista { leerEvento(it) }
+
         return (delHorario + tareas + registrados).sortedBy { it.inicio }
     }
 
     /** Para pintar el puntito bajo los días con eventos. */
     fun tieneEventos(fecha: LocalDate): Boolean = eventosDelDia(fecha).isNotEmpty()
+
+    /**
+     * Convierte una fila de la tabla "eventos" en un Evento.
+     * También la usa ServicioRecordatorio (por eso no es private).
+     */
+    internal fun leerEvento(c: Cursor) = Evento(
+        titulo = c.texto(E.TITULO),
+        detalle = c.texto(E.DETALLE),
+        fecha = c.texto(E.FECHA).aFecha(),
+        inicio = c.texto(E.HORA_INICIO).aHora(),
+        fin = c.textoONulo(E.HORA_FIN)?.aHora(),
+        tipo = TipoEvento.valueOf(c.texto(E.TIPO)),
+        colorRes = Colores.aRecurso(c.texto(E.COLOR)),
+        recordatorio = c.booleano(E.RECORDATORIO),
+        id = c.largo(E.ID)
+    )
 }

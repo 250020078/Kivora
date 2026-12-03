@@ -25,6 +25,7 @@ import com.example.kivora.databinding.ActivityInicioBinding
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.kivora.modelo.Evento
 import com.example.kivora.modelo.RepositorioEventos
+import com.example.kivora.modelo.SesionUsuario
 import java.time.LocalDate
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -50,11 +51,14 @@ class InicioActivity : AppCompatActivity() {
             insets
         }
 
-        val nombre = intent.getStringExtra(EXTRA_NOMBRE_USUARIO) ?: "usuario"
+        // Si no llegó el nombre en el Intent, se toma de la sesión activa
+        val nombre = intent.getStringExtra(EXTRA_NOMBRE_USUARIO)
+            ?: SesionUsuario.nombre.substringBefore(' ').ifEmpty { "usuario" }
         binding.tvSaludo.text = getString(R.string.saludo, nombre)
 
         val formato = SimpleDateFormat("EEE, d 'de' MMM", Locale.forLanguageTag("es-MX"))
-        binding.tvFecha.text = formato.format(Date()).replaceFirstChar { it.uppercase() }
+        // Se quitan los puntos que agregan algunos teléfonos ("mié., 3 de dic." → "Mié, 3 de dic")
+        binding.tvFecha.text = formato.format(Date()).replace(".", "").replaceFirstChar { it.uppercase() }
 
         // Sección "Hoy": la lista se llena en onResume()
         binding.rvHoy.layoutManager = LinearLayoutManager(this)

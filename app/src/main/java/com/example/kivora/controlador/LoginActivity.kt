@@ -90,7 +90,7 @@ class LoginActivity : AppCompatActivity() {
         // Si el correo se registró en esta sesión, la contraseña debe coincidir.
         // Un correo no registrado entra en modo demostración.
         val cuenta = RepositorioUsuarios.buscar(correo)
-        if (cuenta != null && cuenta.contrasena != password) {
+        if (cuenta != null && !RepositorioUsuarios.contrasenaCorrecta(correo, password)) {
             tilPassword.error = "Contraseña incorrecta"
             etPassword.requestFocus()
             return
