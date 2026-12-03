@@ -94,7 +94,12 @@ class MetasActivity : AppCompatActivity() {
                 startActivity(Intent(this, CalendarioMensualActivity::class.java))
             }
         )
+    }
 
+    // Se repinta al volver, por si se cambió algo desde otra pantalla
+    // (ej. Tareas → Perfil → Tareas)
+    override fun onResume() {
+        super.onResume()
         pintarLista()
     }
 
@@ -150,8 +155,9 @@ class MetasActivity : AppCompatActivity() {
             // Una meta lograda ya no puede avanzar más
             visibility = if (meta.completada) View.GONE else View.VISIBLE
             setOnClickListener {
-                RepositorioMetas.avanzar(meta.id, 10)
-                if (meta.completada) {
+                // avanzar() guarda en la base de datos y regresa la meta actualizada
+                val actualizada = RepositorioMetas.avanzar(meta.id, 10)
+                if (actualizada?.completada == true) {
                     Toast.makeText(this@MetasActivity, "¡Meta lograda!", Toast.LENGTH_SHORT).show()
                 }
                 pintarLista()

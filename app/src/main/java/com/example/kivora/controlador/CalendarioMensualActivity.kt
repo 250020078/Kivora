@@ -132,6 +132,12 @@ class CalendarioMensualActivity : AppCompatActivity() {
         }
 
         configurarBarraInferior()
+    }
+
+    // Se repinta cada vez que se vuelve a esta pantalla, por si se agregó o
+    // completó una tarea en otra pantalla (Tareas, Perfil, etc.)
+    override fun onResume() {
+        super.onResume()
         pintarTodo()
     }
 
@@ -347,12 +353,14 @@ class CalendarioMensualActivity : AppCompatActivity() {
                     colorRes = if (esClase) R.color.kivora_azul else R.color.kivora_salvia,
                     recordatorio = swRecordatorio.isChecked
                 )
-                RepositorioEventos.agregar(evento)
+                // agregar() regresa el evento con su id de la base de datos,
+                // que se necesita para guardar su recordatorio
+                val guardado = RepositorioEventos.agregar(evento)
 
                 // 4. opt [Recordatorio activado] → programar(evento)
                 val mensaje = when {
-                    !evento.recordatorio -> "Evento guardado"
-                    ServicioRecordatorio.programar(evento) ->
+                    !guardado.recordatorio -> "Evento guardado"
+                    ServicioRecordatorio.programar(guardado) ->
                         "Evento guardado. Te avisaremos ${ServicioRecordatorio.MINUTOS_ANTES} min antes"
                     else -> "Evento guardado, pero no se pudo programar el recordatorio: la hora ya pasó"
                 }

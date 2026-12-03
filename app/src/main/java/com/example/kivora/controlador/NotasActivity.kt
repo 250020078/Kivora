@@ -80,7 +80,12 @@ class NotasActivity : AppCompatActivity() {
                 startActivity(Intent(this, CalendarioMensualActivity::class.java))
             }
         )
+    }
 
+    // Se repinta al volver, por si se cambió algo desde otra pantalla
+    // (ej. Tareas → Perfil → Tareas)
+    override fun onResume() {
+        super.onResume()
         pintarLista()
     }
 

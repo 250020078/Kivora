@@ -8,7 +8,6 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
-import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -54,17 +53,17 @@ class NuevoEventoTest {
         assertNull(errores.horas)
     }
 
-    // ---------- programar(evento) ----------
+    // ---------- programar(evento): cálculo del momento del aviso ----------
+    // Se prueba calcularMomento() porque programar() además guarda en SQLite,
+    // y la base de datos solo existe en el teléfono/emulador.
     @Test fun recordatorioFuturoSeProgramaQuinceMinutosAntes() {
         val ahora = LocalDateTime.of(2026, 11, 12, 8, 0)
-        val e = evento(hoy, nueve)
-        assertTrue(ServicioRecordatorio.programar(e, ahora))
-        val r = ServicioRecordatorio.pendientes(ahora).first { it.evento == e }
-        assertEquals(LocalDateTime.of(2026, 11, 12, 8, 45), r.momento)
+        val momento = ServicioRecordatorio.calcularMomento(evento(hoy, nueve), ahora)
+        assertEquals(LocalDateTime.of(2026, 11, 12, 8, 45), momento)
     }
 
     @Test fun recordatorioQueYaPasoNoSeProgramaError() {
         val ahora = LocalDateTime.of(2026, 11, 12, 8, 50) // el aviso era a las 8:45
-        assertFalse(ServicioRecordatorio.programar(evento(hoy, nueve), ahora))
+        assertNull(ServicioRecordatorio.calcularMomento(evento(hoy, nueve), ahora))
     }
 }
